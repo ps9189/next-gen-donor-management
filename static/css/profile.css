@@ -1,0 +1,168 @@
+/* Profile banner */
+
+.profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 35px;
+    margin-bottom: 30px;
+    background: linear-gradient(120deg, #991b1b, #dc2626);
+    border-radius: 18px;
+    color: white;
+}
+
+.large-avatar {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #dc2626;
+    display: grid;
+    place-items: center;
+    font-size: 45px;
+    font-weight: bold;
+}
+
+.profile-banner h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.profile-banner p {
+    color: #fee2e2;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.role-badge {
+    display: inline-block;
+    background: #ffffff30;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 13px;
+}
+
+/* Profile form */
+
+.edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.edit-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.edit-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.edit-group input,
+.edit-group select {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #172033;
+    outline: none;
+}
+
+.edit-group input:focus,
+.edit-group select:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px #fee2e2;
+}
+
+.edit-group input[readonly] {
+    background: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.edit-group small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Form buttons */
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.save-btn {
+    padding: 14px 28px;
+    border: none;
+    background: #dc2626;
+    color: white;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.save-btn:hover {
+    background: #b91c1c;
+}
+
+.cancel-btn {
+    display: inline-block;
+    padding: 14px 25px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #334155;
+}
+
+.cancel-btn:hover {
+    background: #f1f5f9;
+}
+
+.notice {
+    color: #64748b;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+
+    .edit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-banner {
+        padding: 25px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .large-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 35px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .cancel-btn {
+        text-align: center;
+    }
+}

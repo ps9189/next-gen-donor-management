@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | LifeLink</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+
+    <style>
+
+        .message {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .password-toggle {
+            margin: 12px 0 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .password-toggle input {
+            accent-color: #dc2626;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-left">
+
+            <a href="/" class="logo">♥ LifeLink</a>
+
+            <div class="welcome-content">
+
+                <div class="heart">♥</div>
+
+                <h1>Welcome Back.<br>Keep Saving Lives.</h1>
+
+                <p>
+                    Access your LifeLink account and become
+                    part of a connected donation community.
+                </p>
+
+                <div class="benefit">
+                    ✓ Personal donor dashboard
+                </div>
+
+                <div class="benefit">
+                    ✓ Smart blood donation management
+                </div>
+
+                <div class="benefit">
+                    ✓ Password-protected account
+                </div>
+
+            </div>
+
+            <p class="copyright">
+                © 2026 LifeLink | Parkesh S
+            </p>
+
+        </div>
+
+        <div class="auth-right">
+
+            <div class="form-container">
+
+                <a href="/" class="back-link">
+                    ← Back to Home
+                </a>
+
+                <h2>Welcome Back</h2>
+
+                <p class="subtitle">
+                    Login to your LifeLink account.
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+
+                    {% for category, message in messages %}
+
+                        <div class="message {{ category }}"
+                             role="status">
+
+                            {{ message }}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% endwith %}
+
+                <form method="POST"
+                      action="{{ url_for('login') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email Address
+                        </label>
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               maxlength="150"
+                               autocomplete="email"
+                               placeholder="Enter registered email"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               maxlength="128"
+                               autocomplete="current-password"
+                               placeholder="Enter your password"
+                               required>
+
+                    </div>
+
+                    <div class="password-toggle">
+
+                        <input type="checkbox"
+                               id="showPassword">
+
+                        <label for="showPassword">
+                            Show Password
+                        </label>
+
+                    </div>
+
+                    <button type="submit"
+                            class="submit-btn">
+
+                        Login to LifeLink
+
+                    </button>
+
+                </form>
+
+                <p class="login-text">
+
+                    Don't have an account?
+
+                    <a href="{{ url_for('register') }}">
+                        Create Account
+                    </a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const showPassword =
+            document.getElementById("showPassword");
+
+        const password =
+            document.getElementById("password");
+
+        showPassword.addEventListener(
+            "change", function() {
+
+                password.type =
+                    this.checked ? "text" : "password";
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

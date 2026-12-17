@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | LifeLink</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+
+        .availability-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .availability-info p {
+            color: #64748b;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-unavailable {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .availability-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 14px 24px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .enable-btn {
+            background: #15803d;
+        }
+
+        .disable-btn {
+            background: #dc2626;
+        }
+
+        .edit-profile-btn {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .panel-heading h2 {
+            margin-bottom: 0;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+
+            <a href="/" class="logo">♥ LifeLink</a>
+
+            <p class="menu-label">MAIN MENU</p>
+
+            <nav>
+
+                <a href="{{ url_for('dashboard') }}" class="active">
+                    ▦ Dashboard
+                </a>
+
+                <a href="{{ url_for('profile') }}">
+                    👤 My Profile
+                </a>
+
+                {% if user.role == "donor" %}
+
+                    <a href="#availability">
+                        🩸 Availability
+                    </a>
+
+                {% endif %}
+
+                <a href="#services">
+                    📋 Blood Services
+                </a>
+
+                <a href="/">
+                    🏠 Home
+                </a>
+
+            </nav>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}"
+                  class="logout-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <h2>Dashboard</h2>
+                    <p>LifeLink Management Portal</p>
+                </div>
+
+                <div class="user-info">
+
+                    <div class="avatar">
+                        {{ user.name[0] | upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ user.name }}</strong>
+                        <p>{{ user.role | title }}</p>
+                    </div>
+
+                </div>
+
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="message {{ category }}" role="status">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+            <section class="welcome-banner">
+
+                <div>
+
+                    <span>YOUR LIFELINK ACCOUNT</span>
+
+                    <h1>Welcome, {{ user.name }}!</h1>
+
+                    <p>
+                        Together, we can build a smarter
+                        blood donation community.
+                    </p>
+
+                </div>
+
+                <div class="banner-heart">♥</div>
+
+            </section>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+
+                    <p>Blood Group</p>
+
+                    <h2>{{ user.blood_group or 'Unknown' }}</h2>
+
+                    <span>Self-reported blood type</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Account Role</p>
+
+                    <h2>{{ user.role | title }}</h2>
+
+                    <span>Registered member</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Location</p>
+
+                    <h2>{{ user.city }}</h2>
+
+                    <span>Registered city</span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    {% if user.role == "donor" %}
+
+                        <p>Availability</p>
+
+                        {% if user.available %}
+
+                            <h2 class="green">Available</h2>
+
+                        {% else %}
+
+                            <h2 class="red">Unavailable</h2>
+
+                        {% endif %}
+
+                        <span>Self-reported willingness</span>
+
+                    {% else %}
+
+                        <p>Account Status</p>
+
+                        <h2 class="green">Active</h2>
+
+                        <span>Logged in successfully</span>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+            {% if user.role == "donor" %}
+
+            <section class="panel" id="availability">
+
+                <h2>Donation Availability</h2>
+
+                <div class="availability-panel">
+
+                    <div class="availability-info">
+
+                        {% if user.available %}
+
+                            <span class="status-pill status-available">
+                                ● Available
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-pill status-unavailable">
+                                ● Not Available
+                            </span>
+
+                        {% endif %}
+
+                        <p>
+                            Indicate your willingness to participate
+                            in simulated donation requests.
+                        </p>
+
+                        <p>
+                            Availability does not confirm medical
+                            eligibility to donate blood.
+                        </p>
+
+                    </div>
+
+                    <form method="POST"
+                          action="{{ url_for('update_availability') }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token }}">
+
+                        {% if user.available %}
+
+                            <input type="hidden"
+                                   name="available"
+                                   value="no">
+
+                            <button type="submit"
+                                    class="availability-btn disable-btn">
+                                Set Unavailable
+                            </button>
+
+                        {% else %}
+
+                            <input type="hidden"
+                                   name="available"
+                                   value="yes">
+
+                            <button type="submit"
+                                    class="availability-btn enable-btn">
+                                Set Available
+                            </button>
+
+                        {% endif %}
+
+                    </form>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+            <section class="panel" id="profile">
+
+                <div class="panel-heading">
+
+                    <h2>My Profile</h2>
+
+                    <a href="{{ url_for('profile') }}"
+                       class="edit-profile-btn">
+
+                        Edit Profile
+
+                    </a>
+
+                </div>
+
+                <div class="profile-grid">
+
+                    <div>
+                        <label>Full Name</label>
+                        <p>{{ user.name }}</p>
+                    </div>
+
+                    <div>
+                        <label>Email Address</label>
+                        <p>{{ user.email }}</p>
+                    </div>
+
+                    <div>
+                        <label>Blood Group</label>
+                        <p>{{ user.blood_group }}</p>
+                    </div>
+
+                    <div>
+                        <label>City</label>
+                        <p>{{ user.city }}</p>
+                    </div>
+
+                    <div>
+                        <label>Account Role</label>
+                        <p>{{ user.role | title }}</p>
+                    </div>
+
+                    {% if user.role == "donor" %}
+
+                    <div>
+
+                        <label>Donation Availability</label>
+
+                        {% if user.available %}
+
+                            <p class="green">Available</p>
+
+                        {% else %}
+
+                            <p class="red">Not Available</p>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+            <section class="panel" id="services">
+
+                <h2>Quick Actions</h2>
+
+                <div class="actions-grid">
+
+                    {% if user.role == "donor" %}
+
+                        <button onclick="window.location.href='#availability'">
+
+                            <span>🩸</span>
+
+                            Update Availability
+
+                        </button>
+
+                        <button onclick="comingSoon('Blood Requests')">
+
+                            <span>📋</span>
+
+                            View Blood Requests
+
+                        </button>
+
+                    {% else %}
+
+                        <button onclick="comingSoon('Blood Request')">
+
+                            <span>🩸</span>
+
+                            Request Blood
+
+                        </button>
+
+                        <button onclick="comingSoon('Donor Search')">
+
+                            <span>🔍</span>
+
+                            Find Donors
+
+                        </button>
+
+                    {% endif %}
+
+                    <button onclick="comingSoon('AI Analytics')">
+
+                        <span>📊</span>
+
+                        AI Analytics
+
+                    </button>
+
+                    <button onclick="comingSoon('AI Assistant')">
+
+                        <span>🤖</span>
+
+                        AI Assistant
+
+                    </button>
+
+                </div>
+
+            </section>
+
+            <footer>
+
+                <p>© 2026 LifeLink | Developed by Parkesh S</p>
+
+                <p>
+                    Academic demonstration only.
+                    Not an emergency medical service.
+                    Use fictional data only.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+
+        function comingSoon(feature) {
+
+            alert(
+                feature +
+                " will be available in a future phase."
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>

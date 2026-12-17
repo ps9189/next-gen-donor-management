@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LifeLink - Smart Blood Donation</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+
+        <nav class="navbar">
+
+            <a href="/" class="logo">♥ LifeLink</a>
+
+            <div class="nav-links">
+
+                <a href="/">Home</a>
+                <a href="#about">About</a>
+                <a href="#features">Services</a>
+                <a href="#blood-groups">Blood Groups</a>
+
+                {% if current_user.is_authenticated %}
+
+                    <button onclick="window.location.href='/dashboard'">
+
+                        Dashboard
+
+                    </button>
+
+                {% else %}
+
+                    <button onclick="window.location.href='/login'">
+
+                        Login
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="tag">
+                NEXT-GEN DONOR MANAGEMENT
+            </span>
+
+            <h1>
+
+                Connecting Donors.<br>
+
+                <span>Saving Lives.</span>
+
+            </h1>
+
+            <p>
+                A smart blood donation platform connecting
+                donors, recipients and healthcare organizations.
+                Together, we can make every drop count.
+            </p>
+
+            <div class="hero-buttons">
+
+                <button class="primary-btn"
+                        onclick="window.location.href='/register'">
+
+                    Become a Donor
+
+                </button>
+
+                <button class="secondary-btn"
+                        onclick="comingSoon('Blood Request')">
+
+                    Request Blood
+
+                </button>
+
+            </div>
+
+            <p id="serverStatus">
+                Checking server status...
+            </p>
+
+        </div>
+
+        <div class="hero-image">
+
+            <div class="heart-circle">
+
+                <div class="heart">♥</div>
+
+            </div>
+
+            <h2>Every Drop Matters</h2>
+
+            <p>Give Blood. Give Hope. Give Life.</p>
+
+        </div>
+
+    </section>
+
+    <section class="stats">
+
+        <div>
+            <h2>8</h2>
+            <p>Blood Groups</p>
+        </div>
+
+        <div>
+            <h2>24/7</h2>
+            <p>Planned Request Access</p>
+        </div>
+
+        <div>
+            <h2>AI</h2>
+            <p>Future Smart Analytics</p>
+        </div>
+
+        <div>
+            <h2>1</h2>
+            <p>Connected Platform</p>
+        </div>
+
+    </section>
+
+    <section class="section" id="about">
+
+        <h2>About LifeLink</h2>
+
+        <p class="description">
+
+            LifeLink is a next-generation academic blood
+            donor management system designed to simplify
+            donor registration, blood requests and
+            data-driven donation planning.
+
+        </p>
+
+    </section>
+
+    <section class="section features" id="features">
+
+        <h2>Our Services</h2>
+
+        <div class="feature-grid">
+
+            <div class="card">
+
+                <div class="icon">🩸</div>
+
+                <h3>Donor Management</h3>
+
+                <p>Register and access donor profiles.</p>
+
+            </div>
+
+            <div class="card">
+
+                <div class="icon">🔍</div>
+
+                <h3>Smart Donor Search</h3>
+
+                <p>Planned blood group and location search.</p>
+
+            </div>
+
+            <div class="card">
+
+                <div class="icon">🚨</div>
+
+                <h3>Emergency Requests</h3>
+
+                <p>Planned urgent blood request management.</p>
+
+            </div>
+
+            <div class="card">
+
+                <div class="icon">📊</div>
+
+                <h3>AI Analytics</h3>
+
+                <p>Future machine learning demand prediction.</p>
+
+            </div>
+
+            <div class="card">
+
+                <div class="icon">🏥</div>
+
+                <h3>Hospital Management</h3>
+
+                <p>Planned healthcare organization integration.</p>
+
+            </div>
+
+            <div class="card">
+
+                <div class="icon">🤖</div>
+
+                <h3>AI Assistant</h3>
+
+                <p>Future AI-powered donation information.</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="section" id="blood-groups">
+
+        <h2>Every Blood Group Matters</h2>
+
+        <div class="blood-grid">
+
+            <div>A+</div>
+            <div>A-</div>
+            <div>B+</div>
+            <div>B-</div>
+            <div>AB+</div>
+            <div>AB-</div>
+            <div>O+</div>
+            <div>O-</div>
+
+        </div>
+
+    </section>
+
+    <section class="cta">
+
+        <h2>Be Someone's Reason to Hope</h2>
+
+        <p>Join the future of blood donation management.</p>
+
+        <button onclick="window.location.href='/register'">
+
+            Join LifeLink
+
+        </button>
+
+    </section>
+
+    <footer>
+
+        <h2>♥ LifeLink</h2>
+
+        <p>Next-Gen Donor Management System</p>
+
+        <p>Developed by Parkesh S</p>
+
+        <a href="https://github.com/ps9189">
+
+            GitHub Profile
+
+        </a>
+
+        <p class="disclaimer">
+
+            Academic demonstration only.
+            Not an emergency medical service.
+            Donor eligibility and blood compatibility
+            require professional verification.
+
+        </p>
+
+        <p>Copyright 2026 LifeLink</p>
+
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}">
+    </script>
+
+</body>
+
+</html>
