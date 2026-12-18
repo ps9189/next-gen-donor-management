@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Blood Request | LifeLink</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/requests.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <a href="/" class="logo">♥ LifeLink</a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                👤 My Profile
+            </a>
+
+            <a href="{{ url_for('create_request') }}"
+               class="active">
+                🩸 Request Blood
+            </a>
+
+            <a href="{{ url_for('blood_requests') }}">
+                📋 My Requests
+            </a>
+
+            <a href="/">🏠 Home</a>
+
+        </nav>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button class="logout-btn" type="submit">
+                Logout
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+
+                <h2>Create Blood Request</h2>
+
+                <p>LifeLink Blood Request Management</p>
+
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">
+                    {{ user.name[0] | upper }}
+                </div>
+
+                <div>
+
+                    <strong>{{ user.name }}</strong>
+
+                    <p>{{ user.role | title }}</p>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <section class="request-banner">
+
+            <span>BLOOD REQUEST MANAGEMENT</span>
+
+            <h1>Every Drop Can Make a Difference</h1>
+
+            <p>
+                Create and manage simulated blood requests
+                through LifeLink.
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Blood Request Information</h2>
+
+            <form method="POST"
+                  action="{{ url_for('create_request') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <div class="request-form-grid">
+
+                    <div class="request-field">
+
+                        <label for="patient_name">
+                            Fictional Patient Name
+                        </label>
+
+                        <input type="text"
+                               id="patient_name"
+                               name="patient_name"
+                               placeholder="Enter fictional patient name"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <div class="request-field">
+
+                        <label for="blood_group">
+                            Required Blood Group
+                        </label>
+
+                        <select id="blood_group"
+                                name="blood_group"
+                                required>
+
+                            <option value="">
+                                Select Blood Group
+                            </option>
+
+                            {% for group in blood_groups %}
+
+                                <option value="{{ group }}">
+                                    {{ group }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="request-field">
+
+                        <label for="units">
+                            Required Units
+                        </label>
+
+                        <input type="number"
+                               id="units"
+                               name="units"
+                               min="1"
+                               max="20"
+                               placeholder="Enter number of units"
+                               required>
+
+                    </div>
+
+                    <div class="request-field">
+
+                        <label for="urgency">
+                            Urgency Level
+                        </label>
+
+                        <select id="urgency"
+                                name="urgency"
+                                required>
+
+                            <option value="">
+                                Select Urgency
+                            </option>
+
+                            {% for level in urgency_levels %}
+
+                                <option value="{{ level }}">
+                                    {{ level }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="request-field">
+
+                        <label for="hospital">
+                            Hospital Name
+                        </label>
+
+                        <input type="text"
+                               id="hospital"
+                               name="hospital"
+                               maxlength="150"
+                               placeholder="Enter fictional hospital name"
+                               required>
+
+                    </div>
+
+                    <div class="request-field">
+
+                        <label for="city">City</label>
+
+                        <input type="text"
+                               id="city"
+                               name="city"
+                               value="{{ user.city }}"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <div class="request-field full-width">
+
+                        <label for="notes">
+                            Additional Notes
+                        </label>
+
+                        <textarea id="notes"
+                                  name="notes"
+                                  rows="5"
+                                  maxlength="500"
+                                  placeholder="Enter fictional request information"></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="demo-notice">
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="consent"
+                               value="yes"
+                               required>
+
+                        I confirm that this request contains
+                        fictional data for academic demonstration.
+
+                    </label>
+
+                </div>
+
+                <div class="request-actions">
+
+                    <button type="submit"
+                            class="request-btn">
+
+                        Submit Blood Request
+
+                    </button>
+
+                    <a href="{{ url_for('dashboard') }}"
+                       class="outline-btn">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer>
+
+            <p>© 2026 LifeLink | Developed by Parkesh S</p>
+
+            <p>
+                Academic demonstration only.
+                Not an emergency medical service.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

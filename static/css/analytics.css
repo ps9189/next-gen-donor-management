@@ -1,0 +1,295 @@
+/* Analytics toolbar */
+
+.analytics-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.analytics-toolbar h2 {
+    font-size: 23px;
+    color: #172033;
+    margin-bottom: 8px;
+}
+
+.analytics-toolbar p {
+    font-size: 13px;
+    color: #64748b;
+}
+
+
+/* Analytics statistics */
+
+.analytics-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.analytics-stat {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 15px #00000005;
+    transition: transform 0.2s;
+}
+
+.analytics-stat:hover {
+    transform: translateY(-4px);
+}
+
+.analytics-stat p {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.analytics-stat h2 {
+    font-size: 35px;
+    color: #172033;
+    margin-bottom: 10px;
+}
+
+.analytics-stat small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* Statistic icons */
+
+.analytics-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    font-size: 23px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.analytics-icon.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.analytics-icon.red {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.analytics-icon.purple {
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.analytics-icon.orange {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.analytics-icon.green {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+
+/* Metric progress bars */
+
+.metric-progress {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    margin-top: 18px;
+    overflow: hidden;
+}
+
+.metric-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s;
+}
+
+.green-fill {
+    background: #16a34a;
+}
+
+.blue-fill {
+    background: #2563eb;
+}
+
+
+/* Chart grid */
+
+.analytics-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.chart-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 25px;
+    min-width: 0;
+    box-shadow: 0 4px 15px #00000005;
+}
+
+.chart-header {
+    margin-bottom: 25px;
+}
+
+.chart-header h3 {
+    font-size: 19px;
+    color: #172033;
+    margin-bottom: 8px;
+}
+
+.chart-header p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.chart-container {
+    position: relative;
+    height: 290px;
+    width: 100%;
+}
+
+.full-chart {
+    grid-column: 1 / -1;
+}
+
+.large-chart {
+    height: 330px;
+}
+
+
+/* Empty chart state */
+
+.chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #64748b;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* Analytics summary */
+
+.insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.insight-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.insight-card span {
+    font-size: 28px;
+}
+
+.insight-card h3 {
+    color: #172033;
+    font-size: 16px;
+    margin: 15px 0 10px;
+}
+
+.insight-card p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* Academic notice */
+
+.analytics-notice {
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+
+/* Responsive design */
+
+@media (max-width: 1100px) {
+
+    .analytics-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .analytics-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .insight-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .analytics-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card {
+        padding: 18px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+    .large-chart {
+        height: 280px;
+    }
+
+    .analytics-toolbar .primary-btn {
+        width: 100%;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .analytics-stat,
+    .metric-fill {
+        transition: none;
+    }
+
+    .analytics-stat:hover {
+        transform: none;
+    }
+
+}

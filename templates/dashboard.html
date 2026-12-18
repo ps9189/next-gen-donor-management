@@ -13,6 +13,9 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/dashboard.css') }}">
 
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/requests.css') }}">
+
     <style>
 
         .availability-panel {
@@ -54,6 +57,7 @@
             color: white;
             font-size: 14px;
             font-weight: bold;
+            cursor: pointer;
         }
 
         .enable-btn {
@@ -64,22 +68,12 @@
             background: #dc2626;
         }
 
-        .edit-profile-btn {
-            display: inline-block;
-            background: #dc2626;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
         .panel-heading {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 15px;
             flex-wrap: wrap;
+            gap: 15px;
             margin-bottom: 25px;
         }
 
@@ -93,295 +87,398 @@
 
 <body>
 
-    <div class="dashboard-layout">
+<div class="dashboard-layout">
 
-        <aside class="sidebar">
+    <aside class="sidebar">
 
-            <a href="/" class="logo">♥ LifeLink</a>
+        <a href="/" class="logo">♥ LifeLink</a>
 
-            <p class="menu-label">MAIN MENU</p>
+        <p class="menu-label">MAIN MENU</p>
 
-            <nav>
+        <nav>
 
-                <a href="{{ url_for('dashboard') }}" class="active">
-                    ▦ Dashboard
+            <a href="{{ url_for('dashboard') }}"
+               class="active">
+
+                ▦ Dashboard
+
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                👤 My Profile
+            </a>
+
+            {% if user.role == "donor" %}
+
+                <a href="#availability">
+                    🩸 Availability
                 </a>
 
-                <a href="{{ url_for('profile') }}">
-                    👤 My Profile
+                <a href="{{ url_for('blood_requests') }}">
+                    📋 Blood Requests
                 </a>
+
+            {% else %}
+
+                <a href="{{ url_for('create_request') }}">
+                    🩸 Request Blood
+                </a>
+
+                <a href="{{ url_for('blood_requests') }}">
+                    📋 My Requests
+                </a>
+
+                <a href="{{ url_for('find_donors') }}">
+                    🔍 Find Donors
+                </a>
+
+            {% endif %}
+
+            <a href="#services">
+                ⚡ Quick Actions
+            </a>
+
+            <a href="{{ url_for('chatbot.chatbot_page') }}">
+                🤖 AI Assistant
+            </a>
+
+            <a href="/">🏠 Home</a>
+
+        </nav>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+
+                <h2>Dashboard</h2>
+
+                <p>LifeLink Management Portal</p>
+
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">
+                    {{ user.name[0] | upper }}
+                </div>
+
+                <div>
+
+                    <strong>{{ user.name }}</strong>
+
+                    <p>{{ user.role | title }}</p>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message {{ category }}"
+                     role="status">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <span>YOUR LIFELINK ACCOUNT</span>
+
+                <h1>Welcome, {{ user.name }}!</h1>
+
+                <p>
+                    Together, we can build a smarter
+                    blood donation community.
+                </p>
+
+            </div>
+
+            <div class="banner-heart">♥</div>
+
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <p>Blood Group</p>
+
+                <h2>{{ user.blood_group }}</h2>
+
+                <span>Self-reported blood type</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Account Role</p>
+
+                <h2>{{ user.role | title }}</h2>
+
+                <span>Registered member</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Location</p>
+
+                <h2>{{ user.city }}</h2>
+
+                <span>Registered city</span>
+
+            </div>
+
+            <div class="stat-card">
 
                 {% if user.role == "donor" %}
 
-                    <a href="#availability">
-                        🩸 Availability
-                    </a>
+                    <p>Availability</p>
+
+                    {% if user.available %}
+
+                        <h2 class="green">Available</h2>
+
+                    {% else %}
+
+                        <h2 class="red">Unavailable</h2>
+
+                    {% endif %}
+
+                    <span>Self-reported willingness</span>
+
+                {% else %}
+
+                    <p>Account Status</p>
+
+                    <h2 class="green">Active</h2>
+
+                    <span>Logged in successfully</span>
 
                 {% endif %}
 
-                <a href="#services">
-                    📋 Blood Services
-                </a>
+            </div>
 
-                <a href="/">
-                    🏠 Home
-                </a>
+        </section>
 
-            </nav>
+        <section class="stats-grid">
 
-            <form method="POST"
-                  action="{{ url_for('logout') }}"
-                  class="logout-form">
+            <div class="stat-card">
 
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token }}">
+                {% if user.role == "recipient" %}
 
-                <button type="submit" class="logout-btn">
-                    Logout
-                </button>
+                    <p>My Total Requests</p>
 
-            </form>
+                {% else %}
 
-        </aside>
+                    <p>Active Blood Requests</p>
 
-        <main class="main-content">
+                {% endif %}
 
-            <header class="topbar">
+                <h2>{{ total_requests }}</h2>
 
-                <div>
-                    <h2>Dashboard</h2>
-                    <p>LifeLink Management Portal</p>
-                </div>
+                <span>Database records</span>
 
-                <div class="user-info">
+            </div>
 
-                    <div class="avatar">
-                        {{ user.name[0] | upper }}
-                    </div>
+            <div class="stat-card">
 
-                    <div>
-                        <strong>{{ user.name }}</strong>
-                        <p>{{ user.role | title }}</p>
-                    </div>
+                {% if user.role == "recipient" %}
 
-                </div>
+                    <p>Pending Requests</p>
 
-            </header>
+                {% else %}
 
-            {% with messages = get_flashed_messages(with_categories=true) %}
+                    <p>Same Blood Group Requests</p>
 
-                {% for category, message in messages %}
+                {% endif %}
 
-                    <div class="message {{ category }}" role="status">
-                        {{ message }}
-                    </div>
+                <h2>{{ pending_requests }}</h2>
 
-                {% endfor %}
+                <span>Active simulated requests</span>
 
-            {% endwith %}
+            </div>
 
-            <section class="welcome-banner">
+            <div class="stat-card">
 
-                <div>
+                <p>Available Donors</p>
 
-                    <span>YOUR LIFELINK ACCOUNT</span>
+                <h2 class="green">
+                    {{ available_donors }}
+                </h2>
 
-                    <h1>Welcome, {{ user.name }}!</h1>
+                <span>All available demo donors</span>
+
+            </div>
+
+        </section>
+
+        {% if user.role == "donor" %}
+
+        <section class="panel" id="availability">
+
+            <h2>Donation Availability</h2>
+
+            <div class="availability-panel">
+
+                <div class="availability-info">
+
+                    {% if user.available %}
+
+                        <span class="status-pill status-available">
+                            ● Available
+                        </span>
+
+                    {% else %}
+
+                        <span class="status-pill status-unavailable">
+                            ● Not Available
+                        </span>
+
+                    {% endif %}
 
                     <p>
-                        Together, we can build a smarter
-                        blood donation community.
+                        Indicate your willingness to participate
+                        in simulated donation requests.
+                    </p>
+
+                    <p>
+                        Availability does not confirm
+                        medical eligibility.
                     </p>
 
                 </div>
 
-                <div class="banner-heart">♥</div>
+                <form method="POST"
+                      action="{{ url_for('update_availability') }}">
 
-            </section>
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
 
-            <section class="stats-grid">
+                    {% if user.available %}
 
-                <div class="stat-card">
+                        <input type="hidden"
+                               name="available"
+                               value="no">
 
-                    <p>Blood Group</p>
+                        <button type="submit"
+                                class="availability-btn disable-btn">
 
-                    <h2>{{ user.blood_group or 'Unknown' }}</h2>
+                            Set Unavailable
 
-                    <span>Self-reported blood type</span>
-
-                </div>
-
-                <div class="stat-card">
-
-                    <p>Account Role</p>
-
-                    <h2>{{ user.role | title }}</h2>
-
-                    <span>Registered member</span>
-
-                </div>
-
-                <div class="stat-card">
-
-                    <p>Location</p>
-
-                    <h2>{{ user.city }}</h2>
-
-                    <span>Registered city</span>
-
-                </div>
-
-                <div class="stat-card">
-
-                    {% if user.role == "donor" %}
-
-                        <p>Availability</p>
-
-                        {% if user.available %}
-
-                            <h2 class="green">Available</h2>
-
-                        {% else %}
-
-                            <h2 class="red">Unavailable</h2>
-
-                        {% endif %}
-
-                        <span>Self-reported willingness</span>
+                        </button>
 
                     {% else %}
 
-                        <p>Account Status</p>
+                        <input type="hidden"
+                               name="available"
+                               value="yes">
 
-                        <h2 class="green">Active</h2>
+                        <button type="submit"
+                                class="availability-btn enable-btn">
 
-                        <span>Logged in successfully</span>
+                            Set Available
+
+                        </button>
 
                     {% endif %}
 
-                </div>
+                </form>
 
-            </section>
+            </div>
 
-            {% if user.role == "donor" %}
+        </section>
 
-            <section class="panel" id="availability">
+        {% endif %}
 
-                <h2>Donation Availability</h2>
+        <section class="panel" id="profile">
 
-                <div class="availability-panel">
+            <div class="panel-heading">
 
-                    <div class="availability-info">
+                <h2>My Profile</h2>
 
-                        {% if user.available %}
+                <a href="{{ url_for('profile') }}"
+                   class="request-btn">
 
-                            <span class="status-pill status-available">
-                                ● Available
-                            </span>
+                    Edit Profile
 
-                        {% else %}
+                </a>
 
-                            <span class="status-pill status-unavailable">
-                                ● Not Available
-                            </span>
+            </div>
 
-                        {% endif %}
+            <div class="profile-grid">
 
-                        <p>
-                            Indicate your willingness to participate
-                            in simulated donation requests.
-                        </p>
+                <div>
 
-                        <p>
-                            Availability does not confirm medical
-                            eligibility to donate blood.
-                        </p>
+                    <label>Full Name</label>
 
-                    </div>
-
-                    <form method="POST"
-                          action="{{ url_for('update_availability') }}">
-
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="{{ csrf_token }}">
-
-                        {% if user.available %}
-
-                            <input type="hidden"
-                                   name="available"
-                                   value="no">
-
-                            <button type="submit"
-                                    class="availability-btn disable-btn">
-                                Set Unavailable
-                            </button>
-
-                        {% else %}
-
-                            <input type="hidden"
-                                   name="available"
-                                   value="yes">
-
-                            <button type="submit"
-                                    class="availability-btn enable-btn">
-                                Set Available
-                            </button>
-
-                        {% endif %}
-
-                    </form>
+                    <p>{{ user.name }}</p>
 
                 </div>
 
-            </section>
+                <div>
 
-            {% endif %}
+                    <label>Email Address</label>
 
-            <section class="panel" id="profile">
-
-                <div class="panel-heading">
-
-                    <h2>My Profile</h2>
-
-                    <a href="{{ url_for('profile') }}"
-                       class="edit-profile-btn">
-
-                        Edit Profile
-
-                    </a>
+                    <p>{{ user.email }}</p>
 
                 </div>
 
-                <div class="profile-grid">
+                <div>
 
-                    <div>
-                        <label>Full Name</label>
-                        <p>{{ user.name }}</p>
-                    </div>
+                    <label>Blood Group</label>
 
-                    <div>
-                        <label>Email Address</label>
-                        <p>{{ user.email }}</p>
-                    </div>
+                    <p>{{ user.blood_group }}</p>
 
-                    <div>
-                        <label>Blood Group</label>
-                        <p>{{ user.blood_group }}</p>
-                    </div>
+                </div>
 
-                    <div>
-                        <label>City</label>
-                        <p>{{ user.city }}</p>
-                    </div>
+                <div>
 
-                    <div>
-                        <label>Account Role</label>
-                        <p>{{ user.role | title }}</p>
-                    </div>
+                    <label>City</label>
 
-                    {% if user.role == "donor" %}
+                    <p>{{ user.city }}</p>
+
+                </div>
+
+                <div>
+
+                    <label>Account Role</label>
+
+                    <p>{{ user.role | title }}</p>
+
+                </div>
+
+                {% if user.role == "donor" %}
 
                     <div>
 
@@ -399,104 +496,112 @@
 
                     </div>
 
-                    {% endif %}
+                {% endif %}
 
-                </div>
+            </div>
 
-            </section>
+        </section>
 
-            <section class="panel" id="services">
+        <section class="panel" id="services">
 
-                <h2>Quick Actions</h2>
+            <h2>Quick Actions</h2>
 
-                <div class="actions-grid">
+            <div class="actions-grid">
 
-                    {% if user.role == "donor" %}
+                {% if user.role == "donor" %}
 
-                        <button onclick="window.location.href='#availability'">
+                    <button onclick="window.location.href='#availability'">
 
-                            <span>🩸</span>
+                        <span>🩸</span>
 
-                            Update Availability
-
-                        </button>
-
-                        <button onclick="comingSoon('Blood Requests')">
-
-                            <span>📋</span>
-
-                            View Blood Requests
-
-                        </button>
-
-                    {% else %}
-
-                        <button onclick="comingSoon('Blood Request')">
-
-                            <span>🩸</span>
-
-                            Request Blood
-
-                        </button>
-
-                        <button onclick="comingSoon('Donor Search')">
-
-                            <span>🔍</span>
-
-                            Find Donors
-
-                        </button>
-
-                    {% endif %}
-
-                    <button onclick="comingSoon('AI Analytics')">
-
-                        <span>📊</span>
-
-                        AI Analytics
+                        Update Availability
 
                     </button>
 
-                    <button onclick="comingSoon('AI Assistant')">
+                    <button onclick="window.location.href='/blood-requests'">
 
-                        <span>🤖</span>
+                        <span>📋</span>
 
-                        AI Assistant
+                        View Blood Requests
 
                     </button>
 
-                </div>
+                {% else %}
 
-            </section>
+                    <button onclick="window.location.href='/create-request'">
 
-            <footer>
+                        <span>🩸</span>
 
-                <p>© 2026 LifeLink | Developed by Parkesh S</p>
+                        Request Blood
 
-                <p>
-                    Academic demonstration only.
-                    Not an emergency medical service.
-                    Use fictional data only.
-                </p>
+                    </button>
 
-            </footer>
+                    <button onclick="window.location.href='/blood-requests'">
 
-        </main>
+                        <span>📋</span>
 
-    </div>
+                        My Blood Requests
 
-    <script>
+                    </button>
 
-        function comingSoon(feature) {
+                    <button onclick="window.location.href='/find-donors'">
 
-            alert(
-                feature +
-                " will be available in a future phase."
-            );
+                        <span>🔍</span>
 
-        }
+                        Find Donors
 
-    </script>
+                    </button>
+
+                {% endif %}
+
+                <button onclick="analyticsInfo()">
+
+                    <span>📊</span>
+
+                    AI Analytics
+
+                </button>
+
+                <button onclick="window.location.href='/chatbot'">
+
+                    <span>🤖</span>
+
+                    AI Assistant
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <footer>
+
+            <p>© 2026 LifeLink | Developed by Parkesh S</p>
+
+            <p>
+                Academic demonstration only.
+                Not an emergency medical service.
+                Use fictional data only.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    function analyticsInfo() {
+
+        alert(
+            "Analytics and ML Predictions are available " +
+            "through the Administrator Dashboard."
+        );
+
+    }
+
+</script>
 
 </body>
 

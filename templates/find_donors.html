@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Donor Matching | LifeLink</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/requests.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/matching.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <a href="/" class="logo">♥ LifeLink</a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                👤 My Profile
+            </a>
+
+            <a href="{{ url_for('create_request') }}">
+                🩸 Request Blood
+            </a>
+
+            <a href="{{ url_for('blood_requests') }}">
+                📋 My Requests
+            </a>
+
+            <a href="{{ url_for('find_donors') }}"
+               class="active">
+
+                🔍 Find Donors
+
+            </a>
+
+            <a href="/">🏠 Home</a>
+
+        </nav>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+
+                <h2>Smart Donor Matching</h2>
+
+                <p>Find available donors using intelligent filters</p>
+
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">
+                    {{ user.name[0] | upper }}
+                </div>
+
+                <div>
+
+                    <strong>{{ user.name }}</strong>
+
+                    <p>{{ user.role | title }}</p>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <section class="matching-banner">
+
+            <div>
+
+                <span>SMART MATCHING ENGINE</span>
+
+                <h1>Find the Right Donor</h1>
+
+                <p>
+                    Discover available fictional donors
+                    based on blood group and location.
+                </p>
+
+            </div>
+
+            <div class="matching-icon">🔍</div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Search Donors</h2>
+
+            <form method="POST"
+                  action="{{ url_for('find_donors') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <div class="request-form-grid">
+
+                    <div class="request-field">
+
+                        <label for="blood_group">
+                            Required Blood Group
+                        </label>
+
+                        <select name="blood_group"
+                                id="blood_group"
+                                required>
+
+                            <option value="">
+                                Select Blood Group
+                            </option>
+
+                            {% for group in blood_groups %}
+
+                                <option value="{{ group }}"
+                                    {% if selected_group == group %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ group }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="request-field">
+
+                        <label for="city">
+                            Preferred City
+                        </label>
+
+                        <input type="text"
+                               name="city"
+                               id="city"
+                               value="{{ selected_city }}"
+                               maxlength="100"
+                               placeholder="Enter city"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="filter-option">
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="same_city_only"
+                               value="yes"
+                               {% if same_city_only %}
+                                   checked
+                               {% endif %}>
+
+                        Show donors from the same city only
+
+                    </label>
+
+                </div>
+
+                <div class="request-actions">
+
+                    <button type="submit"
+                            class="request-btn">
+
+                        🔍 Find Matching Donors
+
+                    </button>
+
+                    <a href="{{ url_for('find_donors') }}"
+                       class="outline-btn">
+
+                        Reset Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        {% if searched %}
+
+        <section class="panel">
+
+            <div class="request-heading">
+
+                <h2>Matching Results</h2>
+
+                <span class="result-count">
+
+                    {{ results | length }} Donors Found
+
+                </span>
+
+            </div>
+
+            {% if results %}
+
+                <div class="donor-grid">
+
+                    {% for donor in results %}
+
+                    <article class="donor-card">
+
+                        <div class="donor-card-header">
+
+                            <div class="donor-avatar">
+                                ♥
+                            </div>
+
+                            <div>
+
+                                <h3>Donor #{{ donor.id }}</h3>
+
+                                <span class="available-label">
+                                    ● Available
+                                </span>
+
+                            </div>
+
+                            <div class="donor-blood">
+
+                                {{ donor.blood_group }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="donor-information">
+
+                            <p>
+                                <strong>Location:</strong>
+                                {{ donor.city }}
+                            </p>
+
+                            <p>
+                                <strong>Blood Group:</strong>
+                                Exact Match
+                            </p>
+
+                            <p>
+                                <strong>City Match:</strong>
+
+                                {% if donor.same_city %}
+
+                                    Same City
+
+                                {% else %}
+
+                                    Different City
+
+                                {% endif %}
+
+                            </p>
+
+                        </div>
+
+                        <div class="score-section">
+
+                            <div class="score-heading">
+
+                                <span>Matching Score</span>
+
+                                <strong>
+                                    {{ donor.score }}/100
+                                </strong>
+
+                            </div>
+
+                            <progress
+                                class="score-progress {% if donor.score == 100 %}high{% else %}moderate{% endif %}"
+                                value="{{ donor.score }}"
+                                max="100">
+
+                                {{ donor.score }}/100
+
+                            </progress>
+
+                            <div class="match-level">
+
+                                {{ donor.match_level }}
+
+                            </div>
+
+                        </div>
+
+                        <p class="privacy-note">
+
+                            Personal contact details are
+                            protected in this demonstration.
+
+                        </p>
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div>🔍</div>
+
+                    <h3>No Matching Donors Found</h3>
+
+                    <p>
+                        No available fictional donors match
+                        the selected search criteria.
+                    </p>
+
+                    <p>
+                        Try changing the city filter or
+                        adding more fictional donor accounts.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        {% else %}
+
+        <section class="panel">
+
+            <div class="empty-state">
+
+                <div>🩸</div>
+
+                <h3>Start Your Donor Search</h3>
+
+                <p>
+                    Select a blood group and city
+                    to discover matching donors.
+                </p>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+        <section class="panel">
+
+            <h2>How Smart Matching Works</h2>
+
+            <div class="criteria-grid">
+
+                <div class="criteria-card">
+
+                    <h3>50 Points</h3>
+
+                    <p>Exact Blood Group</p>
+
+                </div>
+
+                <div class="criteria-card">
+
+                    <h3>30 Points</h3>
+
+                    <p>Same City</p>
+
+                </div>
+
+                <div class="criteria-card">
+
+                    <h3>20 Points</h3>
+
+                    <p>Donor Availability</p>
+
+                </div>
+
+            </div>
+
+            <p class="matching-disclaimer">
+
+                Matching scores represent software search
+                criteria only. Blood compatibility and
+                donation eligibility are not medically verified.
+                Use fictional data only.
+
+            </p>
+
+        </section>
+
+        <footer>
+
+            <p>© 2026 LifeLink | Developed by Parkesh S</p>
+
+            <p>
+                Academic demonstration only.
+                Not an emergency medical service.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

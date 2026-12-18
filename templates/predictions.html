@@ -1,0 +1,582 @@
+{% extends "admin_base.html" %}
+
+
+{% block title %}
+
+ML Predictions
+
+{% endblock %}
+
+
+{% block page_heading %}
+
+Machine Learning Predictions
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/predictions.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="admin-banner">
+
+    <div>
+
+        <span>ARTIFICIAL INTELLIGENCE & MACHINE LEARNING</span>
+
+        <h1>Blood Demand Prediction</h1>
+
+        <p>
+
+            Explore simulated monthly blood demand
+            using a trained Random Forest
+            machine learning model.
+
+        </p>
+
+    </div>
+
+    <div class="banner-symbol">🧠</div>
+
+</section>
+
+
+<!-- Model status -->
+
+<div class="model-status">
+
+    {% if model_ready %}
+
+        <div class="model-indicator ready">
+
+            <span></span>
+
+            Model Ready
+
+        </div>
+
+        <p>
+
+            Random Forest Regression model is available.
+
+        </p>
+
+    {% else %}
+
+        <div class="model-indicator not-ready">
+
+            <span></span>
+
+            Model Not Ready
+
+        </div>
+
+        <p>
+
+            Run generate_dataset.py and train_model.py
+            before generating predictions.
+
+        </p>
+
+    {% endif %}
+
+</div>
+
+
+<!-- Model evaluation metrics -->
+
+{% if metrics %}
+
+<section class="ml-metrics">
+
+    <article class="ml-metric">
+
+        <p>Dataset Records</p>
+
+        <h2>{{ metrics.total_records }}</h2>
+
+        <small>Synthetic training dataset</small>
+
+    </article>
+
+    <article class="ml-metric">
+
+        <p>R² Score</p>
+
+        <h2>{{ metrics.r2 }}</h2>
+
+        <small>Synthetic test performance</small>
+
+    </article>
+
+    <article class="ml-metric">
+
+        <p>Mean Absolute Error</p>
+
+        <h2>{{ metrics.mae }}</h2>
+
+        <small>Average absolute error in units</small>
+
+    </article>
+
+    <article class="ml-metric">
+
+        <p>Root Mean Squared Error</p>
+
+        <h2>{{ metrics.rmse }}</h2>
+
+        <small>Prediction error in units</small>
+
+    </article>
+
+</section>
+
+{% endif %}
+
+
+<!-- Prediction form -->
+
+<section class="admin-panel">
+
+    <div class="prediction-heading">
+
+        <h2>Generate Demand Prediction</h2>
+
+        <p>
+
+            Select the input parameters for the
+            machine learning model.
+
+        </p>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('admin.predictions') }}"
+          class="prediction-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <div class="prediction-field">
+
+            <label for="city">Select City</label>
+
+            <select name="city"
+                    id="city"
+                    required>
+
+                {% for city in cities %}
+
+                    <option value="{{ city }}"
+                        {% if selected_city == city %}
+                            selected
+                        {% endif %}>
+
+                        {{ city }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="prediction-field">
+
+            <label for="blood_group">
+
+                Select Blood Group
+
+            </label>
+
+            <select name="blood_group"
+                    id="blood_group"
+                    required>
+
+                {% for group in blood_groups %}
+
+                    <option value="{{ group }}"
+                        {% if selected_group == group %}
+                            selected
+                        {% endif %}>
+
+                        {{ group }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="prediction-field">
+
+            <label for="month">Select Month</label>
+
+            <select name="month"
+                    id="month"
+                    required>
+
+                {% for month in months %}
+
+                    <option value="{{ month.value }}"
+                        {% if selected_month == month.value %}
+                            selected
+                        {% endif %}>
+
+                        {{ month.label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="prediction-field">
+
+            <label for="year">Select Year</label>
+
+            <select name="year"
+                    id="year"
+                    required>
+
+                {% for year in years %}
+
+                    <option value="{{ year }}"
+                        {% if selected_year == year %}
+                            selected
+                        {% endif %}>
+
+                        {{ year }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="prediction-actions">
+
+            <button type="submit"
+                    class="predict-btn"
+                    {% if not model_ready %}
+                        disabled
+                    {% endif %}>
+
+                Generate ML Prediction
+
+            </button>
+
+            <a href="{{ url_for('admin.predictions') }}"
+               class="secondary-btn">
+
+                Reset
+
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- Prediction result -->
+
+{% if result %}
+
+<section class="prediction-result">
+
+    <div>
+
+        <span>SIMULATED PREDICTION RESULT</span>
+
+        <h2>
+
+            {{ result.blood_group }} Blood Group
+
+        </h2>
+
+        <p>
+
+            {{ result.city }} |
+            {{ result.month_name }} {{ result.year }}
+
+        </p>
+
+    </div>
+
+    <div class="predicted-number">
+
+        <h1>{{ result.predicted_units }}</h1>
+
+        <p>Predicted Demo Units</p>
+
+    </div>
+
+</section>
+
+
+<section class="prediction-summary">
+
+    <article class="summary-card">
+
+        <p>Selected City</p>
+
+        <h2>{{ result.city }}</h2>
+
+    </article>
+
+    <article class="summary-card">
+
+        <p>Annual Model Estimate</p>
+
+        <h2>{{ result.annual_estimate }}</h2>
+
+        <small>Sum of 12 monthly estimates</small>
+
+    </article>
+
+    <article class="summary-card">
+
+        <p>Average Monthly Estimate</p>
+
+        <h2>{{ result.average_monthly_units }}</h2>
+
+        <small>Synthetic demand units</small>
+
+    </article>
+
+</section>
+
+
+<section class="admin-panel">
+
+    <div class="prediction-heading">
+
+        <h2>Monthly Demand Forecast</h2>
+
+        <p>
+
+            {{ result.city }} -
+            {{ result.blood_group }} -
+            {{ result.year }}
+
+        </p>
+
+    </div>
+
+    <div class="prediction-chart">
+
+        <canvas id="forecastChart"
+                role="img"
+                aria-label="Simulated monthly blood demand forecast">
+
+        </canvas>
+
+    </div>
+
+    <p id="predictionChartError"
+       class="ml-notice"
+       hidden>
+
+        Chart could not load.
+        Check your internet connection.
+
+    </p>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Month</th>
+
+                    <th>Predicted Demo Units</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for value in result.monthly_values %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ result.monthly_labels[loop.index0] }}
+
+                        </td>
+
+                        <td>{{ value }}</td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<script id="predictionData"
+        type="application/json">
+
+    {{ result | tojson }}
+
+</script>
+
+{% endif %}
+
+
+<!-- Machine learning model information -->
+
+{% if metrics %}
+
+<section class="admin-panel">
+
+    <h2>Machine Learning Model Information</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <tbody>
+
+                <tr>
+
+                    <th>Algorithm</th>
+
+                    <td>{{ metrics.model_name }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Dataset Type</th>
+
+                    <td>{{ metrics.dataset_type }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Training Records</th>
+
+                    <td>{{ metrics.training_records }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Testing Records</th>
+
+                    <td>{{ metrics.testing_records }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Training Period</th>
+
+                    <td>{{ metrics.training_period }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Testing Period</th>
+
+                    <td>{{ metrics.testing_period }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Number of Decision Trees</th>
+
+                    <td>{{ metrics.n_estimators }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Baseline MAE</th>
+
+                    <td>{{ metrics.baseline_mae }}</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Scikit-learn Version</th>
+
+                    <td>{{ metrics.sklearn_version }}</td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<div class="ml-notice">
+
+    <strong>Academic Demonstration Only:</strong>
+
+    This model is trained on artificial data.
+
+    Predictions are not validated medical demand forecasts.
+
+    Random Forest models also have limited ability
+    to extrapolate beyond their training years.
+
+    Do not use these results for hospital inventory,
+    emergency response or clinical decisions.
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+{% if result %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/predictions.js') }}"></script>
+
+{% endif %}
+
+{% endblock %}

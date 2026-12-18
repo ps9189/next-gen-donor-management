@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Requests | LifeLink</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/requests.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <a href="/" class="logo">♥ LifeLink</a>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                👤 My Profile
+            </a>
+
+            {% if user.role == "recipient" %}
+
+                <a href="{{ url_for('create_request') }}">
+                    🩸 Request Blood
+                </a>
+
+            {% endif %}
+
+            <a href="{{ url_for('blood_requests') }}"
+               class="active">
+
+                📋 Blood Requests
+
+            </a>
+
+            <a href="/">🏠 Home</a>
+
+        </nav>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+
+                {% if user.role == "recipient" %}
+
+                    <h2>My Blood Requests</h2>
+
+                    <p>Track and manage your requests</p>
+
+                {% else %}
+
+                    <h2>Active Blood Requests</h2>
+
+                    <p>Explore simulated donation requests</p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">
+                    {{ user.name[0] | upper }}
+                </div>
+
+                <div>
+
+                    <strong>{{ user.name }}</strong>
+
+                    <p>{{ user.role | title }}</p>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <section class="request-banner">
+
+            <span>LIFELINK REQUEST CENTER</span>
+
+            <h1>Blood Request Management</h1>
+
+            <p>
+                View and track blood requests
+                within the LifeLink demonstration.
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="request-heading">
+
+                <h2>
+                    Blood Requests ({{ requests_list | length }})
+                </h2>
+
+                {% if user.role == "recipient" %}
+
+                    <a href="{{ url_for('create_request') }}"
+                       class="request-btn">
+
+                        + New Request
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            {% if requests_list %}
+
+                <div class="request-card-grid">
+
+                    {% for item in requests_list %}
+
+                        <article class="blood-request-card">
+
+                            <div class="request-card-top">
+
+                                <div class="blood-type">
+
+                                    {{ item.blood_group }}
+
+                                </div>
+
+                                <div>
+
+                                    <span class="urgency-tag {{ item.urgency | lower }}">
+
+                                        {{ item.urgency }}
+
+                                    </span>
+
+                                    <span class="status-tag {{ item.status | lower }}">
+
+                                        {{ item.status }}
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <h3>Request #{{ item.id }}</h3>
+
+                            <div class="request-details">
+
+                                {% if user.role == "recipient" %}
+
+                                    <p>
+                                        <strong>Patient:</strong>
+                                        {{ item.patient_name }}
+                                    </p>
+
+                                {% endif %}
+
+                                <p>
+                                    <strong>Hospital:</strong>
+                                    {{ item.hospital }}
+                                </p>
+
+                                <p>
+                                    <strong>City:</strong>
+                                    {{ item.city }}
+                                </p>
+
+                                <p>
+                                    <strong>Required Units:</strong>
+                                    {{ item.units }}
+                                </p>
+
+                                <p>
+                                    <strong>Created:</strong>
+                                    {{ item.created_at.strftime('%d %b %Y, %H:%M') }}
+                                    UTC
+                                </p>
+
+                                {% if user.role == "recipient" and item.notes %}
+
+                                    <p>
+                                        <strong>Notes:</strong>
+                                        {{ item.notes }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% if user.role == "recipient" and item.status == "Pending" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('cancel_request', request_id=item.id) }}"
+                                      onsubmit="return confirm('Cancel this blood request?');">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token }}">
+
+                                    <button type="submit"
+                                            class="cancel-request-btn">
+
+                                        Cancel Request
+
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                            {% if user.role == "donor" %}
+
+                                {% if user.blood_group == item.blood_group %}
+
+                                    <p class="match-note">
+
+                                        Same self-reported blood group.
+                                        Medical compatibility is not verified.
+
+                                    </p>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div>🩸</div>
+
+                    <h3>No Blood Requests Found</h3>
+
+                    <p>Blood requests will appear here.</p>
+
+                    {% if user.role == "recipient" %}
+
+                        <a href="{{ url_for('create_request') }}"
+                           class="request-btn">
+
+                            Create First Request
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer>
+
+            <p>© 2026 LifeLink | Developed by Parkesh S</p>
+
+            <p>
+                Academic demonstration only.
+                Not an emergency medical service.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

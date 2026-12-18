@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LifeLink AI Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/chatbot.css') }}">
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="/" class="logo">
+        ♥ LifeLink
+    </a>
+
+    <a href="{{ url_for('dashboard') }}"
+       class="back-btn">
+
+        ← Back to Dashboard
+
+    </a>
+
+</header>
+
+<main class="main-container">
+
+    <section class="hero">
+
+        <span>ARTIFICIAL INTELLIGENCE & NLP</span>
+
+        <h1>LifeLink AI Assistant</h1>
+
+        <p>
+            Your intelligent guide to LifeLink
+            and blood donation information.
+        </p>
+
+    </section>
+
+    <div class="chat-layout">
+
+        <aside class="information-panel">
+
+            <div class="assistant-avatar">
+                🤖
+            </div>
+
+            <h2>Meet LifeLink AI</h2>
+
+            <p>
+                Ask questions about blood donation,
+                donor matching and website features.
+            </p>
+
+            <h3>Suggested Questions</h3>
+
+            <button class="suggestion">
+                How to donate blood?
+            </button>
+
+            <button class="suggestion">
+                How to find donors?
+            </button>
+
+            <button class="suggestion">
+                How to request blood?
+            </button>
+
+            <button class="suggestion">
+                What are the blood groups?
+            </button>
+
+            <button class="suggestion">
+                How does ML work?
+            </button>
+
+            <button class="suggestion">
+                What is LifeLink?
+            </button>
+
+            <div class="technology">
+
+                <h3>Powered By</h3>
+
+                <span>Python</span>
+                <span>NLP</span>
+                <span>TF-IDF</span>
+                <span>Scikit-learn</span>
+
+            </div>
+
+        </aside>
+
+        <section class="chat-container">
+
+            <div class="chat-header">
+
+                <div class="bot-icon">
+                    🤖
+                </div>
+
+                <div>
+
+                    <h3>LifeLink Assistant</h3>
+
+                    <p>● Local NLP Assistant</p>
+
+                </div>
+
+                <button id="clearChat"
+                        class="clear-btn">
+
+                    Clear Chat
+
+                </button>
+
+            </div>
+
+            <div id="chatMessages"
+                 class="chat-messages"
+                 role="log"
+                 aria-live="polite">
+
+                <div class="message bot-message">
+
+                    <div class="bubble">
+
+                        Hello! 👋 I am your LifeLink
+                        AI Assistant. How can I help
+                        you today?
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="typingIndicator"
+                 class="typing"
+                 hidden>
+
+                Assistant is responding...
+
+            </div>
+
+            <form id="chatForm"
+                  class="chat-input"
+                  data-api="{{ url_for('chatbot.chatbot_api') }}">
+
+                <input type="text"
+                       id="messageInput"
+                       placeholder="Ask me anything about LifeLink..."
+                       maxlength="500"
+                       autocomplete="off"
+                       aria-label="Your message"
+                       required>
+
+                <button type="submit"
+                        id="sendButton">
+
+                    Send ➤
+
+                </button>
+
+            </form>
+
+            <div class="chat-footer">
+
+                NLP-based academic demonstration.
+                Not a medical advisor or emergency service.
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <footer>
+
+        © 2026 LifeLink |
+        Developed by Parkesh S
+
+    </footer>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}">
+</script>
+
+</body>
+
+</html>

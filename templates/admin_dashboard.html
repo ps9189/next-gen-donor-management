@@ -1,0 +1,307 @@
+{% extends "admin_base.html" %}
+
+{% block title %}
+
+Admin Dashboard
+
+{% endblock %}
+
+{% block page_heading %}
+
+Dashboard Overview
+
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-banner">
+
+    <div>
+
+        <span>LIFELINK CONTROL CENTER</span>
+
+        <h1>Welcome, {{ user.name }}!</h1>
+
+        <p>
+            Monitor users, donor availability and
+            blood request activities from one place.
+        </p>
+
+    </div>
+
+    <div class="banner-symbol">▦</div>
+
+</section>
+
+<section class="admin-stats">
+
+    <article class="admin-stat">
+
+        <div class="stat-icon blue">👥</div>
+
+        <p>Total Users</p>
+
+        <h2>{{ total_users }}</h2>
+
+        <small>Registered members</small>
+
+    </article>
+
+    <article class="admin-stat">
+
+        <div class="stat-icon red">🩸</div>
+
+        <p>Total Donors</p>
+
+        <h2>{{ total_donors }}</h2>
+
+        <small>Registered donors</small>
+
+    </article>
+
+    <article class="admin-stat">
+
+        <div class="stat-icon purple">👤</div>
+
+        <p>Total Recipients</p>
+
+        <h2>{{ total_recipients }}</h2>
+
+        <small>Registered recipients</small>
+
+    </article>
+
+    <article class="admin-stat">
+
+        <div class="stat-icon green">✓</div>
+
+        <p>Available Donors</p>
+
+        <h2>{{ available_donors }}</h2>
+
+        <small>Self-reported availability</small>
+
+    </article>
+
+    <article class="admin-stat">
+
+        <div class="stat-icon blue">📋</div>
+
+        <p>Total Requests</p>
+
+        <h2>{{ total_requests }}</h2>
+
+        <small>All simulated requests</small>
+
+    </article>
+
+    <article class="admin-stat">
+
+        <div class="stat-icon orange">◷</div>
+
+        <p>Pending Requests</p>
+
+        <h2>{{ pending_requests }}</h2>
+
+        <small>Active requests</small>
+
+    </article>
+
+    <article class="admin-stat">
+
+        <div class="stat-icon green">✓</div>
+
+        <p>Completed Requests</p>
+
+        <h2>{{ completed_requests }}</h2>
+
+        <small>Marked complete in demo</small>
+
+    </article>
+
+    <article class="admin-stat">
+
+        <div class="stat-icon red">✕</div>
+
+        <p>Cancelled Requests</p>
+
+        <h2>{{ cancelled_requests }}</h2>
+
+        <small>Closed requests</small>
+
+    </article>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="panel-header">
+
+        <h2>Recent Blood Requests</h2>
+
+        <a href="{{ url_for('admin.requests') }}"
+           class="primary-btn">
+
+            View All Requests
+
+        </a>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>City</th>
+                    <th>Units</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in recent_requests %}
+
+                <tr>
+
+                    <td>#{{ item.id }}</td>
+
+                    <td>
+                        <span class="blood-label">
+                            {{ item.blood_group }}
+                        </span>
+                    </td>
+
+                    <td>{{ item.hospital }}</td>
+
+                    <td>{{ item.city }}</td>
+
+                    <td>{{ item.units }}</td>
+
+                    <td>
+
+                        <span class="status {{ item.status | lower }}">
+
+                            {{ item.status }}
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="6"
+                        class="empty-row">
+
+                        No blood requests found.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="panel-header">
+
+        <h2>Recently Registered Users</h2>
+
+        <a href="{{ url_for('admin.users') }}"
+           class="primary-btn">
+
+            View All Users
+
+        </a>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Blood Group</th>
+                    <th>City</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for member in recent_users %}
+
+                <tr>
+
+                    <td>#{{ member.id }}</td>
+
+                    <td>{{ member.name }}</td>
+
+                    <td>
+
+                        <span class="role-label">
+
+                            {{ member.role | title }}
+
+                        </span>
+
+                    </td>
+
+                    <td>{{ member.blood_group }}</td>
+
+                    <td>{{ member.city }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="empty-row">
+
+                        No registered users found.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

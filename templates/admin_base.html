@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}Admin Portal{% endblock %} | LifeLink
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    {% block extra_css %}
+
+    {% endblock %}
+
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="admin-logo">
+
+            ♥ LifeLink
+
+        </a>
+
+        <div class="portal-label">
+
+            ADMINISTRATOR PORTAL
+
+        </div>
+
+        <p class="menu-label">MANAGEMENT</p>
+
+        <nav>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="{{ 'active' if request.endpoint == 'admin.dashboard' else '' }}">
+
+                ▦ Overview
+
+            </a>
+
+            <a href="{{ url_for('admin.users') }}"
+               class="{{ 'active' if request.endpoint == 'admin.users' else '' }}">
+
+                👥 Manage Users
+
+            </a>
+
+            <a href="{{ url_for('admin.requests') }}"
+               class="{{ 'active' if request.endpoint == 'admin.requests' else '' }}">
+
+                🩸 Blood Requests
+
+            </a>
+
+            <p class="menu-label">INTELLIGENCE</p>
+
+            <a href="{{ url_for('admin.analytics') }}"
+               class="{{ 'active' if request.endpoint == 'admin.analytics' else '' }}">
+
+                📊 Analytics
+
+            </a>
+
+            <a href="{{ url_for('admin.predictions') }}"
+               class="{{ 'active' if request.endpoint == 'admin.predictions' else '' }}">
+
+                📈 ML Predictions
+
+            </a>
+
+            <p class="menu-label">GENERAL</p>
+
+            <a href="/">🏠 View Website</a>
+
+        </nav>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button type="submit"
+                    class="logout-btn">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div>
+
+                <h2>
+
+                    {% block page_heading %}
+
+                    Admin Dashboard
+
+                    {% endblock %}
+
+                </h2>
+
+                <p>LifeLink Administration Center</p>
+
+            </div>
+
+            <div class="admin-account">
+
+                <div class="admin-avatar">
+
+                    {{ user.name[0] | upper }}
+
+                </div>
+
+                <div>
+
+                    <strong>{{ user.name }}</strong>
+
+                    <p>Administrator</p>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message {{ category }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        {% block content %}
+
+        {% endblock %}
+
+        <footer class="admin-footer">
+
+            <p>
+
+                © 2026 LifeLink | Developed by Parkesh S
+
+            </p>
+
+            <p>
+
+                Academic demonstration.
+                Use fictional data only.
+                Not an emergency medical service.
+
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    function comingSoon(feature) {
+
+        alert(
+
+            feature +
+
+            " will be available in a future phase."
+
+        );
+
+    }
+
+</script>
+
+{% block extra_js %}
+
+{% endblock %}
+
+</body>
+
+</html>

@@ -1,11 +1,34 @@
+# Virtual environments
 venv/
 .venv/
+
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
+
+# Database
 instance/
 *.db
 *.sqlite
 *.sqlite3
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# VS Code
 .vscode/
+
+# Logs
 *.log
+
+# Testing cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Operating system files
+.DS_Store
+Thumbs.db

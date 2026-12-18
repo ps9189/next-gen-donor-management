@@ -1,0 +1,474 @@
+{% extends "admin_base.html" %}
+
+{% block title %}
+
+Data Analytics
+
+{% endblock %}
+
+
+{% block page_heading %}
+
+Data Analytics and Visualization
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/analytics.css') }}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Analytics banner -->
+
+<section class="admin-banner">
+
+    <div>
+
+        <span>LIFELINK DATA INTELLIGENCE</span>
+
+        <h1>Analytics Dashboard</h1>
+
+        <p>
+
+            Explore donor statistics, blood request trends
+            and platform performance through interactive
+            data visualizations.
+
+        </p>
+
+    </div>
+
+    <div class="banner-symbol">📊</div>
+
+</section>
+
+
+<!-- Analytics toolbar -->
+
+<div class="analytics-toolbar">
+
+    <div>
+
+        <h2>Platform Insights</h2>
+
+        <p>
+
+            Statistics generated from the LifeLink database.
+
+        </p>
+
+    </div>
+
+    <button class="primary-btn"
+            onclick="window.location.reload()">
+
+        ↻ Refresh Data
+
+    </button>
+
+</div>
+
+
+<!-- Statistics cards -->
+
+<section class="analytics-stats">
+
+    <article class="analytics-stat">
+
+        <div class="analytics-icon blue">👥</div>
+
+        <p>Total Users</p>
+
+        <h2>{{ data.total_users }}</h2>
+
+        <small>Registered members</small>
+
+    </article>
+
+    <article class="analytics-stat">
+
+        <div class="analytics-icon red">🩸</div>
+
+        <p>Total Donors</p>
+
+        <h2>{{ data.total_donors }}</h2>
+
+        <small>Registered donors</small>
+
+    </article>
+
+    <article class="analytics-stat">
+
+        <div class="analytics-icon purple">👤</div>
+
+        <p>Total Recipients</p>
+
+        <h2>{{ data.total_recipients }}</h2>
+
+        <small>Registered recipients</small>
+
+    </article>
+
+    <article class="analytics-stat">
+
+        <div class="analytics-icon orange">📋</div>
+
+        <p>Total Requests</p>
+
+        <h2>{{ data.total_requests }}</h2>
+
+        <small>All simulated requests</small>
+
+    </article>
+
+    <article class="analytics-stat">
+
+        <div class="analytics-icon green">✓</div>
+
+        <p>Availability Rate</p>
+
+        <h2>{{ data.availability_rate }}%</h2>
+
+        <small>Available registered donors</small>
+
+        <div class="metric-progress">
+
+            <div class="metric-fill green-fill"
+                 style="width: {{ data.availability_rate }}%">
+
+            </div>
+
+        </div>
+
+    </article>
+
+    <article class="analytics-stat">
+
+        <div class="analytics-icon blue">▦</div>
+
+        <p>Completion Rate</p>
+
+        <h2>{{ data.completion_rate }}%</h2>
+
+        <small>Requests marked completed</small>
+
+        <div class="metric-progress">
+
+            <div class="metric-fill blue-fill"
+                 style="width: {{ data.completion_rate }}%">
+
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- Chart loading error -->
+
+<div id="chartError"
+     class="analytics-notice"
+     hidden>
+
+    Charts could not load. Check your internet
+    connection and refresh the page.
+
+</div>
+
+
+<!-- Chart section -->
+
+<section class="analytics-chart-grid">
+
+    <!-- Blood group distribution -->
+
+    <article class="chart-card">
+
+        <div class="chart-header">
+
+            <h3>Blood Group Distribution</h3>
+
+            <p>Registered donors by blood group</p>
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="bloodGroupChart"
+                    role="img"
+                    aria-label="Donor blood group distribution">
+            </canvas>
+
+        </div>
+
+    </article>
+
+
+    <!-- User roles -->
+
+    <article class="chart-card">
+
+        <div class="chart-header">
+
+            <h3>Donors vs Recipients</h3>
+
+            <p>Registered account distribution</p>
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="userRoleChart"
+                    role="img"
+                    aria-label="Donor and recipient comparison">
+            </canvas>
+
+        </div>
+
+    </article>
+
+
+    <!-- Donor availability -->
+
+    <article class="chart-card">
+
+        <div class="chart-header">
+
+            <h3>Donor Availability</h3>
+
+            <p>Available and unavailable donors</p>
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="availabilityChart"
+                    role="img"
+                    aria-label="Donor availability distribution">
+            </canvas>
+
+        </div>
+
+    </article>
+
+
+    <!-- Request status -->
+
+    <article class="chart-card">
+
+        <div class="chart-header">
+
+            <h3>Blood Request Status</h3>
+
+            <p>Pending, completed and cancelled requests</p>
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="requestStatusChart"
+                    role="img"
+                    aria-label="Blood request status distribution">
+            </canvas>
+
+        </div>
+
+    </article>
+
+
+    <!-- Monthly request trends -->
+
+    <article class="chart-card full-chart">
+
+        <div class="chart-header">
+
+            <h3>Monthly Blood Request Trends</h3>
+
+            <p>Number of requests created in the last six months</p>
+
+        </div>
+
+        <div class="chart-container large-chart">
+
+            <canvas id="monthlyTrendChart"
+                    role="img"
+                    aria-label="Monthly blood request trends">
+            </canvas>
+
+        </div>
+
+    </article>
+
+
+    <!-- City distribution -->
+
+    <article class="chart-card">
+
+        <div class="chart-header">
+
+            <h3>City-wise Donor Distribution</h3>
+
+            <p>Top 10 cities by registered donor count</p>
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="cityChart"
+                    role="img"
+                    aria-label="City-wise donor distribution">
+            </canvas>
+
+        </div>
+
+    </article>
+
+
+    <!-- Request urgency -->
+
+    <article class="chart-card">
+
+        <div class="chart-header">
+
+            <h3>Request Urgency Analysis</h3>
+
+            <p>Distribution of simulated urgency levels</p>
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="urgencyChart"
+                    role="img"
+                    aria-label="Request urgency distribution">
+            </canvas>
+
+        </div>
+
+    </article>
+
+
+    <!-- Requested units -->
+
+    <article class="chart-card full-chart">
+
+        <div class="chart-header">
+
+            <h3>Requested Units by Blood Group</h3>
+
+            <p>Total units recorded across all request statuses</p>
+
+        </div>
+
+        <div class="chart-container large-chart">
+
+            <canvas id="demandChart"
+                    role="img"
+                    aria-label="Requested units by blood group">
+            </canvas>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- Analytics summary -->
+
+<section class="admin-panel">
+
+    <h2>Analytics Summary</h2>
+
+    <div class="insight-grid">
+
+        <div class="insight-card">
+
+            <span>✓</span>
+
+            <h3>Donor Network</h3>
+
+            <p>
+
+                {{ data.available_donors }} out of
+                {{ data.total_donors }} registered donors
+                have enabled their availability.
+
+            </p>
+
+        </div>
+
+        <div class="insight-card">
+
+            <span>📋</span>
+
+            <h3>Pending Requests</h3>
+
+            <p>
+
+                {{ data.pending_requests }} simulated
+                blood requests are currently pending.
+
+            </p>
+
+        </div>
+
+        <div class="insight-card">
+
+            <span>📈</span>
+
+            <h3>Request Completion</h3>
+
+            <p>
+
+                {{ data.completed_requests }} requests
+                have been marked completed in the system.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<div class="analytics-notice">
+
+    <strong>Academic Demonstration:</strong>
+
+    These charts represent registered accounts and
+    simulated blood requests. They do not represent
+    verified blood inventories, clinical demand or
+    actual completed donations.
+
+</div>
+
+
+<!-- Safely transfer analytics data to JavaScript -->
+
+<script id="analyticsData"
+        type="application/json">
+
+    {{ data | tojson }}
+
+</script>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+
+{% endblock %}
