@@ -1,5 +1,12 @@
 
 # 🩸 LifeLink – Next-Gen Donor Management System
+## 🌐 Live Website
+
+[Launch LifeLink](https://next-gen-donor-management.onrender.com/)
+
+> Academic demonstration only. Use fictional data.
+> The free hosting service may take time to start,
+> and database records may reset.
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Flask](https://img.shields.io/badge/Framework-Flask-black)
